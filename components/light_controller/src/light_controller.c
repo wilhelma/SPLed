@@ -103,7 +103,7 @@ static brightness_t getBrightnessValue(void)
  * @param brightness The brightness value (0-255).
  * @return The corresponding RGBColor struct.
  */
-static RGBColor getWarmWhiteColor(brightness_t brightness)
+SPLE_TESTABLE_STATIC RGBColor getWarmWhiteColor(brightness_t brightness)
 {
     RGBColor color = OFF_COLOR;
     color.rgbRedValue = brightness;

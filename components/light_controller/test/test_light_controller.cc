@@ -10,6 +10,7 @@ extern "C"
 #include "rte.h"
 #include "autoconf.h"
     extern unsigned int calculateBlinkPeriod(percentage_t mainKnobValue);
+    extern RGBColor getWarmWhiteColor(brightness_t brightness);
 }
 
 #include "mockup_components_light_controller.h" // Assuming you have mock sources for the light controller.
@@ -153,6 +154,25 @@ TEST(light_controller, test_light_on_and_off)
     }
 }
 #endif /* CONFIG_BRIGHTNESS_ADJUSTMENT_AUTOMATIC */
+
+/**
+ * @rst
+ *
+ * .. test:: light_controller.test_warm_white_color
+ *    :id: TS_LC-007
+ *    :tests: SWDD_LC-100
+ *
+ * @endrst
+ */
+TEST(light_controller, test_warm_white_color)
+{
+    const RGBColor full = {.rgbRedValue = 255, .rgbGreenValue = 191, .rgbBlueValue = 63};
+    const RGBColor dimmed = {.rgbRedValue = 128, .rgbGreenValue = 96, .rgbBlueValue = 32};
+
+    EXPECT_THAT(getWarmWhiteColor(255), RGBColorEq(full));
+    EXPECT_THAT(getWarmWhiteColor(128), RGBColorEq(dimmed));
+    EXPECT_THAT(getWarmWhiteColor(0), RGBColorEq(offColor));
+}
 
 #if CONFIG_BLINKING
 /**
