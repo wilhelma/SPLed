@@ -97,6 +97,22 @@ static brightness_t getBrightnessValue(void)
 }
 
 /**
+ * @brief Mixes warm white (~2700 K) at the given brightness.
+ *
+ * Full red, three quarters green and one quarter blue.
+ * @param brightness The brightness value (0-255).
+ * @return The corresponding RGBColor struct.
+ */
+static RGBColor getWarmWhiteColor(brightness_t brightness)
+{
+    RGBColor color = OFF_COLOR;
+    color.rgbRedValue = brightness;
+    color.rgbGreenValue = (brightness_t)(((uint16_t)brightness * 3U) / 4U);
+    color.rgbBlueValue = brightness / 4;
+    return color;
+}
+
+/**
  * @brief Converts a LightColor enum and brightness to an RGBColor struct.
  * @param colorEnum The LightColor enum value.
  * @param brightness The brightness value (0-255).
@@ -121,10 +137,7 @@ static RGBColor getRGBColorWithBrightness(LightColor colorEnum, brightness_t bri
         color.rgbBlueValue = brightness;
         break;
     case COLOR_VAL_WARM_WHITE:
-        // Warm white (~2700 K): full red, three quarters green, one quarter blue
-        color.rgbRedValue = brightness;
-        color.rgbGreenValue = (brightness_t)(((uint16_t)brightness * 3U) / 4U);
-        color.rgbBlueValue = brightness / 4;
+        color = getWarmWhiteColor(brightness);
         break;
     case COLOR_VAL_OFF:
     default:
