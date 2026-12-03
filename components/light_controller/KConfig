@@ -13,6 +13,9 @@ menu "Light Controller"
 
         config COLOR_PURPLE
             bool "Purple"
+
+        config COLOR_WARM_WHITE
+            bool "Warm white"
     endchoice
 
     choice COLOR_1
@@ -29,6 +32,9 @@ menu "Light Controller"
 
         config COLOR_1_PURPLE
             bool "Purple"
+
+        config COLOR_1_WARM_WHITE
+            bool "Warm white"
         config COLOR_1_OFF
             bool "Off"
     endchoice
