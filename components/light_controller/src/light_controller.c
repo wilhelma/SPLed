@@ -16,8 +16,14 @@ typedef enum
     COLOR_VAL_GREEN,
     COLOR_VAL_BLUE,
     COLOR_VAL_RED,
-    COLOR_VAL_PURPLE
+    COLOR_VAL_PURPLE,
+    COLOR_VAL_WARM_WHITE
 } LightColor;
+
+/** Upper bound of the main knob value in percent. */
+#define MAIN_KNOB_MAX_VALUE ((percentage_t)100)
+/** Shortest blink period in light controller cycles; faster blinking is not perceivable. */
+#define MIN_BLINK_PERIOD ((percentage_t)10)
 
 /**
  * @rst
@@ -50,6 +56,8 @@ static LightColor light_colors[] = {
     COLOR_VAL_RED
 #elif defined(CONFIG_COLOR_PURPLE)
     COLOR_VAL_PURPLE
+#elif defined(CONFIG_COLOR_WARM_WHITE)
+    COLOR_VAL_WARM_WHITE
 #else
     COLOR_VAL_OFF
 #endif
@@ -63,6 +71,8 @@ static LightColor light_colors[] = {
     COLOR_VAL_RED
 #elif defined(CONFIG_COLOR_1_PURPLE)
     COLOR_VAL_PURPLE
+#elif defined(CONFIG_COLOR_1_WARM_WHITE)
+    COLOR_VAL_WARM_WHITE
 #else
     COLOR_VAL_OFF
 #endif
@@ -109,6 +119,12 @@ static RGBColor getRGBColorWithBrightness(LightColor colorEnum, brightness_t bri
     case COLOR_VAL_PURPLE:
         color.rgbRedValue = brightness / 2; // Assuming purple is half red, full blue
         color.rgbBlueValue = brightness;
+        break;
+    case COLOR_VAL_WARM_WHITE:
+        // Warm white (~2700 K): full red, three quarters green, one quarter blue
+        color.rgbRedValue = brightness;
+        color.rgbGreenValue = (brightness_t)(((uint16_t)brightness * 3U) / 4U);
+        color.rgbBlueValue = brightness / 4;
         break;
     case COLOR_VAL_OFF:
     default:
@@ -184,11 +200,15 @@ static void turnLightOn(void)
  */
 SPLE_TESTABLE_STATIC percentage_t calculateBlinkPeriod(percentage_t mainKnobValue)
 {
+    // Clamp out-of-range knob values: 100 - mainKnobValue would wrap around in uint8_t
+    // and yield a huge blink period instead of the fastest one.
+    const percentage_t knobValue = (mainKnobValue > MAIN_KNOB_MAX_VALUE) ? MAIN_KNOB_MAX_VALUE : mainKnobValue;
+
     // Calculate blink period based on main knob value
-    percentage_t blinkPeriod = (percentage_t)100 - mainKnobValue;
+    percentage_t blinkPeriod = MAIN_KNOB_MAX_VALUE - knobValue;
 
     // Ensure there's a minimum blink period
-    blinkPeriod = (blinkPeriod > 10) ? blinkPeriod : 10;
+    blinkPeriod = (blinkPeriod > MIN_BLINK_PERIOD) ? blinkPeriod : MIN_BLINK_PERIOD;
 
     return blinkPeriod;
 }

@@ -241,7 +241,8 @@ TEST(light_controller, test_correct_blink_period)
     std::vector<TestParam> test_data = {
         {"Slowest", 0, 100},
         {"Inbetween", 50, 50},
-        {"Fastest", 100, 10}};
+        {"Fastest", 100, 10},
+        {"Out of range", 150, 10}};
 
     for (const auto &param : test_data)
     {
@@ -276,6 +277,7 @@ INSTANTIATE_TEST_SUITE_P(
     Values(
         TestParam{"Slowest", 0, 100},
         TestParam{"Inbetween", 50, 50},
-        TestParam{"Fastest", 100, 10}));
+        TestParam{"Fastest", 100, 10},
+        TestParam{"Out of range", 150, 10}));
 
 #endif // CONFIG_BLINKING
