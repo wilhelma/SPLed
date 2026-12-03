@@ -11,6 +11,7 @@ The Light Controller is responsible for managing the behavior of the LED based o
 :refines: SWARCH_001, REQ_42
 
 The light can be in one of two states: ON or OFF. The state transitions are triggered by changes in the system's power state.
+While the system is powered off the light always stays OFF, independent of the configured color and brightness.
 ```
 
 :::{if} var.features.BLINKING
