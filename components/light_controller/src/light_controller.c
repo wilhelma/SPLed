@@ -107,7 +107,9 @@ static RGBColor getRGBColorWithBrightness(LightColor colorEnum, brightness_t bri
         color.rgbRedValue = brightness;
         break;
     case COLOR_VAL_PURPLE:
-        color.rgbRedValue = brightness / 2; // Assuming purple is half red, full blue
+        // Purple: full blue, half red. Explicit unsigned arithmetic and cast back to the
+        // 8-bit channel type (MISRA C:2025 rule 10.4/10.8).
+        color.rgbRedValue = (brightness_t)((uint32_t)brightness / 2U);
         color.rgbBlueValue = brightness;
         break;
     case COLOR_VAL_OFF:
