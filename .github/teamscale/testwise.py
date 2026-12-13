@@ -4,8 +4,12 @@ Runs every CTest test of one variant's test build ON ITS OWN, wiping all .gcda f
 test, and records which lines that single test executed. Writes Teamscale's TESTWISE_COVERAGE
 JSON format (one report per variant).
 
-Test uniform paths: <Variant>/<component>/<CTest name>, e.g.
-    Disco/light_controller/BlinkPeriodTests/BlinkPeriodTest.CalculatesCorrectBlinkPeriod/Out of range
+Test uniform paths: <Variant>/<component>/<GoogleTest name as path>, e.g.
+    Disco/light_controller/light_controller/test_light_stays_off
+    Disco/light_controller/BlinkPeriodTests/BlinkPeriodTest/CalculatesCorrectBlinkPeriod[Out of range]
+Teamscale links a test execution to the test in the code by its last path segments
+(<Suite>/<Test>), so the CTest name 'Suite.Test' becomes 'Suite/Test' and a parameter goes into
+brackets, which Teamscale ignores for that match.
 
 Usage (from the repo root, after `build.sh --build --build-kit test --variant <V>`):
     python .github/teamscale/testwise.py --variant Disco --build-dir build/Disco/test/Debug \
@@ -16,6 +20,7 @@ Exit code 1 if any test failed (the report is written anyway).
 
 import argparse
 import json
+import re
 import subprocess
 import sys
 import tempfile
@@ -26,6 +31,11 @@ from pathlib import Path
 # Only product code counts as covered; tests, mocks and generated files are not part of the
 # Teamscale project (it analyzes components/**.c|h, excluding test/ and mock*/).
 GCOVR_FILTERS = ["--filter", r"components/.*/src/", "--exclude", r".*/test/", "--exclude", r"build/"]
+
+# A GoogleTest CTest name: [<Instantiation>/]<Suite>.<Test>[/<Parameter>], e.g.
+# 'auto_off.CountsTimerDown' or 'KeyCombinations/AutoOffActivityTest.DetectsUserActivity/Up key alone'.
+# Groups: prefix = '<Instantiation>/' (optional), suite, test, param (optional).
+GTEST_NAME = re.compile(r"^(?P<prefix>.*?/)?(?P<suite>[^/]+)\.(?P<test>[^/]+)(?:/(?P<param>.+))?$")
 
 
 def ctest_tests(build_dir: Path) -> list[dict]:
@@ -41,6 +51,21 @@ def component_of(test: dict, build_dir: Path) -> str:
     exe = Path(test["command"][0]).resolve()
     rel = exe.parent.relative_to(build_dir.resolve())
     return rel.name  # components/light_controller -> light_controller, test/spled_integration -> spled_integration
+
+
+def teamscale_test_name(ctest_name: str) -> str:
+    """CTest name -> path Teamscale matches against the test in the code.
+
+    'auto_off.CountsTimerDown' -> 'auto_off/CountsTimerDown',
+    'Inst/Suite.Test/Param' -> 'Inst/Suite/Test[Param]'. Other names stay as they are.
+    """
+    match = GTEST_NAME.match(ctest_name)
+    if not match:
+        return ctest_name
+    name = f"{match['prefix'] or ''}{match['suite']}/{match['test']}"
+    if match["param"]:
+        name += f"[{match['param']}]"
+    return name
 
 
 def wipe_gcda(build_dir: Path) -> None:
@@ -123,7 +148,7 @@ def main() -> int:
             directory, _, name = file.rpartition("/")
             by_dir.setdefault(directory, []).append({"fileName": name, "coveredLines": ranges(hit)})
         tests.append({
-            "uniformPath": f"{args.variant}/{component}/{test['name']}",
+            "uniformPath": f"{args.variant}/{component}/{teamscale_test_name(test['name'])}",
             "sourcePath": None,
             "content": None,
             "duration": round(duration, 4),
