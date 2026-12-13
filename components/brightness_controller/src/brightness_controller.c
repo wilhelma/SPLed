@@ -20,7 +20,14 @@
  */
 SPLE_TESTABLE_STATIC brightness_t periodicBrightnessAdjustment(BrightnessAdjustmentData *const data)
 {
-    brightness_t brightnessValue = 0;
+    brightness_t brightnessValue = data->maxBrightness;
+
+    // A period shorter than two ticks cannot ramp: keep the maximum brightness instead of
+    // dividing by zero below.
+    if (data->halfPeriod == 0U)
+    {
+        return brightnessValue;
+    }
 
     if (data->ticksCounter < data->halfPeriod)
     {
