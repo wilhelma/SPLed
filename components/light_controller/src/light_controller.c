@@ -140,6 +140,7 @@ static void turnLightOff(void)
  *    :id: SWIMPL_LC-003
  *    :implements: SWDD_LC-102
  *    :fulfills: REQ_43
+ *    :fulfills: REQ_44
  * @endrst
  */
 static void turnLightOn(void)
