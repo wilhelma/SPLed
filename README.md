@@ -102,3 +102,5 @@ For more information about the architecture, workflows, and conventions, see [AG
 - SPL-specific CMake patterns and KConfig feature system
 - VS Code CMake extension configuration
 - Component structure and integration points
+
+<!-- TS-49211 test: unrelated change -->
