@@ -1,8 +1,10 @@
 name: Teamscale Testwise Coverage
 
 # Per-test coverage for Teamscale's Test Impact Analysis: every CTest test of every variant runs
-# on its own and its covered lines are recorded (.github/teamscale/testwise.py). The artifact
-# 'teamscale-testwise' (one TESTWISE_COVERAGE JSON per variant) is downloaded by the Teamscale
+# on its own and its covered lines are recorded (.github/teamscale/testwise.py), and so is every SIL
+# scenario of variants with test/sil (.github/teamscale/sil_testwise.py). The artifact
+# 'teamscale-testwise' (testwise-<Variant>.json per variant, testwise-sil-<Variant>.json per SIL
+# variant, TESTWISE_COVERAGE) is downloaded by the Teamscale
 # host, which polls this repository; nothing is pushed to Teamscale from here.
 
 on:
@@ -40,10 +42,23 @@ jobs:
                   failed=0
                   for v in $(find variants -name config.cmake -printf '%h\n' | sed 's|^variants/||' | sort); do
                       echo "::group::$v"
-                      if ./build.sh --build --build-kit test --variant "$v" --target all; then
+                      # Variants with SIL tests (test/sil in parts.cmake): configure with --coverage, so the
+                      # SIL library records coverage too (CMake reads these flags on the first configure).
+                      sil=; grep -q 'test/sil' "variants/$v/parts.cmake" && sil=1
+                      if ${sil:+env CFLAGS=--coverage CXXFLAGS=--coverage LDFLAGS=--coverage} \
+                          ./build.sh --build --build-kit test --variant "$v" --target all; then
                           python .github/teamscale/testwise.py --variant "$v" \
                               --build-dir "build/$v/test/Debug" \
                               --output "build/teamscale/testwise-${v//\//-}.json" || failed=1
+                          if [ -n "$sil" ]; then
+                              if ./build.sh --build --build-kit test --variant "$v" --target spled_sil; then
+                                  python .github/teamscale/sil_testwise.py --variant "$v" \
+                                      --build-dir "build/$v/test/Debug" \
+                                      --output "build/teamscale/testwise-sil-${v//\//-}.json" || failed=1
+                              else
+                                  echo "::error::SIL build of $v failed"; failed=1
+                              fi
+                          fi
                       else
                           echo "::error::test build of $v failed"; failed=1
                       fi
