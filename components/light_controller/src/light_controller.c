@@ -24,7 +24,6 @@ typedef enum
  * .. impl:: Light state
  *    :id: SWIMPL_LC-001
  *    :implements: SWDD_LC-100
- *    :fulfills: REQ_42
  * @endrst
  *
  * @enum LightState
