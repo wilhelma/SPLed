@@ -45,7 +45,7 @@ flowchart LR
 
     subgraph HOST["Teamscale host (VM)"]
         direction TB
-        ngrok{{"ngrok tunnel<br/>basic auth, except badges,<br/>logo, impacted-tests"}}
+        ngrok[["ngrok tunnel<br/>basic auth, except badges,<br/>logo, impacted-tests"]]
         cron["cron, every 15 min<br/>spled-ci.sh"]
         prod["prod build per variant<br/>(devcontainer image)<br/>compile_commands.json"]
         subgraph TS["Teamscale project 'spled'"]
