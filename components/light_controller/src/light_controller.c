@@ -132,6 +132,7 @@ static void turnLightOff(void)
     blinkState = FALSE;
 #endif
     RteSetLightValue(OFF_COLOR);
+    RteSetLightValue(OFF_COLOR); /* TS-49211 test: changed code */
 }
 
 /**
